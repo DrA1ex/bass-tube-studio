@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>Bass Tube Studio</title>
+ <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+ <header>
+  <div class="brand">
+   <div class="logo">BT</div>
+   <div>
+    <h1>Bass Tube <em>Studio</em></h1>
+    <p>Parametric bass tube · acoustic lab</p>
+   </div>
+   <span class="offline" title="All calculations run locally in your browser">● Local</span>
+  </div>
+  <div class="actions">
+   <select id="examples" class="examples-select" aria-label="Load an example" title="Load an example instrument">
+    <option value="" selected>Examples…</option>
+    <option value="C2-5-compact.json">C2 · compact (5 tubes)</option>
+    <option value="C2-U-auto-6.json">C2 · U-auto (6 semitones)</option>
+    <option value="C2-G2-interleaved.json">C2 + G2 · 48 mm inlet spacing</option>
+    <option value="C1-19-4.json">C1 · 4 holes (19 tubes)</option>
+    <option value="C1-19-4-fdm.json">C1 · 4 holes · FDM 45°</option>
+    <option value="C1-19-4-ergonomic-2.0.json">C1 · ergonomic</option>
+    <option value="C1-19-4-hand-search.json">C1 · example hand fit</option>
+    <option value="C1-13-wide-fdm.json">C1 · wide FDM (13 tubes)</option>
+    <option value="whistle-side-open.json">Whistle · side head, open outlet</option>
+    <option value="whistle-axial-stopped.json">Whistle · axial head, stopped outlet</option>
+    <option value="PE-acoustic-analogue.json">Acoustics · 5 holes · PE film</option>
+    <option value="PE-original-cad.json">Acoustics · PE film · original CAD bends</option>
+   </select>
+   <button id="load-project" type="button" title="Open a saved project (.json)"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5A1.5 1.5 0 0 1 3.5 3H6l1.5 1.5h5A1.5 1.5 0 0 1 14 6v5.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Open</button>
+   <button id="save-project" type="button" title="Save the project as JSON"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v7.5m0 0L5.2 7.2M8 10l2.8-2.8M3 12.5h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Save</button>
+   <button id="reset" type="button" title="Restore the default parameters"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 7A4.7 4.7 0 1 1 4.6 11M3.5 3.5V7H7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Reset</button>
+   <select id="language" aria-label="Interface language" title="Interface language">
+    <option value="en" lang="en">EN</option>
+    <option value="ru" lang="ru">RU</option>
+   </select>
+   <input id="file" type="file" accept=".json,application/json" hidden>
+  </div>
+ </header>
+
+ <nav class="wizard-nav" aria-label="Design steps">
+  <button class="wizard-tab" type="button" data-stage="notes" aria-current="step"><span class="step-number">1</span><span class="step-label"><span class="step-name">Notes</span><span class="step-meta">C2 · membrane</span></span></button>
+  <button class="wizard-tab" type="button" data-stage="holes"><span class="step-number">2</span><span class="step-label"><span class="step-name">Holes</span><span class="step-meta">no holes</span></span></button>
+  <button class="wizard-tab" type="button" data-stage="sound"><span class="step-number">3</span><span class="step-label"><span class="step-name">Sound</span><span class="step-meta">geometry-based</span></span></button>
+  <button class="wizard-tab" type="button" data-stage="body"><span class="step-number">4</span><span class="step-label"><span class="step-name">Body</span><span class="step-meta">Ø19,5</span></span></button>
+  <button class="wizard-tab" type="button" data-stage="layout"><span class="step-number">5</span><span class="step-label"><span class="step-name">Layout</span><span class="step-meta">auto</span></span></button>
+  <button class="wizard-tab" type="button" data-stage="finishing"><span class="step-number">6</span><span class="step-label"><span class="step-name">Finishing</span><span class="step-meta">auto</span></span></button>
+  <button class="wizard-tab" type="button" data-stage="review"><span class="step-number">7</span><span class="step-label"><span class="step-name">Acoustics & Export</span><span class="step-meta">calculating…</span></span></button>
+ </nav>
+
+ <main>
+  <aside class="panel parameters">
+   <div class="heading">
+    <h2>Parameters</h2>
+    <small>01 / DESIGN</small>
+   </div>
+   <div id="controls"></div>
+  </aside>
+
+  <section class="workspace">
+   <div class="panel" id="model-preview" tabindex="-1">
+    <div class="heading">
+     <h2>3D Model</h2>
+     <small id="status" role="status" data-state="busy">Calculating…</small>
+    </div>
+
+    <div id="error-box" class="error-box" hidden>
+     <div id="error" role="alert" hidden></div>
+     <button id="adjust" type="button" hidden>Adjust parameters</button>
+    </div>
+
+    <div class="viewport">
+     <div class="view-actions">
+      <div class="view-group">
+       <button id="fit" type="button" title="Fit the model in view (double-click)"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6V3.5A1 1 0 0 1 3.5 2.5H6m4 0h2.5a1 1 0 0 1 1 1V6m0 4v2.5a1 1 0 0 1-1 1H10m-4 0H3.5a1 1 0 0 1-1-1V10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>Fit</button>
+       <select id="camera-view" aria-label="Camera view">
+        <option value="iso">Isometric</option>
+        <option value="front">Front</option>
+        <option value="back">Back</option>
+        <option value="left">Left</option>
+        <option value="right">Right</option>
+        <option value="top">Top</option>
+        <option value="bottom">Bottom</option>
+       </select>
+       <button id="projection" type="button" aria-pressed="false" title="Perspective / orthographic projection">Ortho</button>
+      </div>
+      <div class="view-group">
+       <button id="grid" type="button" aria-pressed="true" title="Show the printer bed">Grid</button>
+       <button id="smooth" type="button" aria-pressed="true" title="Smooth shading (does not change STL)">Smooth</button>
+       <button id="head-toggle" type="button" aria-pressed="true" title="Show the mouthpiece and membrane cap at the inlet">Mouthpiece</button>
+       <button id="whistle-inlet-view" type="button" title="Zoom to the side whistle inlet slot beneath the lid" hidden>Whistle inlet</button>
+       <button id="hole-rings" type="button" aria-pressed="true" title="Highlight the tone holes in 3D">Markers</button>
+       <button id="section" type="button" aria-pressed="false" title="Section the model to inspect walls and airways">Section</button>
+      </div>
+     </div>
+     <div class="viewport-canvas-wrap">
+      <canvas id="view" tabindex="0" aria-label="Interactive 3D model"></canvas>
+      <div id="preview-loading" class="preview-loading" role="status" hidden>Building the 3D model…</div>
+      <div id="field-badge" hidden><i></i><span id="field-state"></span></div>
+      <div id="axis-gizmo" class="axis-gizmo" aria-label="3D axes (select an axis to orient the camera)"></div>
+      <div class="hint">
+       <span class="mouse-hint">Left drag: orbit · Scroll: zoom · Right drag / Shift: pan · Double-click: fit</span>
+       <span class="touch-hint">One finger: orbit · Two fingers: zoom</span>
+      </div>
+     </div>
+    </div>
+
+    <div id="view-slider-position" class="view-slider-position" hidden></div>
+    <section id="field-tools" hidden aria-label="3D acoustic field">
+     <div class="field-toolbar">
+      <button id="field-toggle" type="button" aria-pressed="true">3D field</button>
+      <button id="field-probe" type="button" title="Play a new silent pulse at the selected speed">▷ Pulse front</button>
+      <span class="field-scale">Rarefaction <i></i> Compression</span>
+      <label>Field speed <select id="pressure-phase-speed"><option value="real" selected>Real time</option><option value="10">10× slower</option><option value="100">100× slower</option><option value="1000">1,000× slower</option></select></label>
+      <button id="field-cycle" type="button" hidden>▷ Preview</button>
+      <details class="field-help-details"><summary aria-label="3D field help" title="3D field help">?</summary><p class="foot" id="field-help"></p></details>
+     </div>
+     <div class="field-timeline"><button id="field-back" type="button" title="Back 0.1 ms" aria-label="Back 0.1 ms" disabled>−</button><input id="field-time" type="range" min="0" max="1" step="0.00001" value="0" disabled aria-label="Time in the most recent note"><button id="field-next" type="button" title="Forward 0.1 ms" aria-label="Forward 0.1 ms" disabled>+</button><output id="field-clock">0.000 s</output></div>
+    </section>
+    <div id="section-tools" class="section-tools" hidden>
+     <label>
+      Plane
+      <select id="cut-axis">
+       <option value="x">YZ · along X</option>
+       <option value="y">XZ · along Y</option>
+       <option value="z">XY · along Z</option>
+       <option value="camera">Camera-aligned</option>
+      </select>
+     </label>
+     <label class="cut-position">
+      Position
+      <input id="cut-position" type="range" min="0" max="100" value="50" step="1">
+      <output id="cut-value">50%</output>
+     </label>
+     <button id="cut-flip" type="button" aria-pressed="false">Opposite side</button>
+     <button id="cut-align" type="button" hidden>Align to the current camera</button>
+    </div>
+
+    <div class="metrics" id="metrics"></div>
+
+    <div class="export">
+     <label>
+      Body mesh step
+      <select id="quality">
+       <option value="1.1">1.1 mm · draft</option>
+       <option value="0.8">0.8 mm · fast</option>
+       <option value="0.55">0.55 mm · standard</option>
+       <option value="0.4">0.40 mm · fine</option>
+       <option value="0.3" selected>0.30 mm · high (print)</option>
+       <option value="0.2">0.20 mm · maximum</option>
+       <option value="0.15">0.15 mm · thin walls</option>
+      </select>
+     </label>
+     <button class="primary" id="export-stl" type="button"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v7.5m0 0L5.2 7.2M8 10l2.8-2.8M3 12.5h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Body STL</button>
+     <button id="export-mouthpiece" type="button" title="Download the mouthpiece with its membrane chamber">Mouthpiece STL</button>
+     <button id="export-cap" type="button" title="Download the cap in grille-down print orientation">Cap STL</button>
+     <button id="export-slider" type="button" hidden>Insert STL</button>
+    </div>
+    <p class="foot" id="slider-export-help" hidden></p>
+    <p class="foot" id="mesh-info">All dimensions are in millimeters.</p>
+   </div>
+
+   <div class="panel placement-panel" id="placement-panel">
+    <div class="heading">
+     <h2>Layout and holes</h2>
+     <small>02 / LAYOUT</small>
+    </div>
+    <div id="layout-map" class="layout-map"></div>
+    <p class="foot" id="layout-summary"></p>
+
+    <details id="fold-editor">
+     <summary>Individual bend heights</summary>
+     <p class="foot">Offset the upper bends from their shared height. The straight sections compensate so the total air-path length stays the same.</p>
+     <div id="fold-rows" class="fold-rows"></div>
+     <button id="reset-folds" type="button">Reset offsets</button>
+    </details>
+
+    <div id="hole-editor" hidden>
+     <div class="heading hole-heading">
+      <h3>Tone holes</h3>
+      <button id="reset-holes" type="button">Reset all</button>
+     </div>
+     <div class="hole-tools">
+      <label class="fdm-toggle"><input id="fit-folds" type="checkbox"><span>Fit tube lengths to the holes</span></label>
+      <button id="zero-tune-all" type="button" title="Automatically tune all holes on their current tubes to 0 cents">Tune to 0 ¢</button>
+      <button id="undo-placement" type="button" disabled><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4.2L2.3 7.4l3.2 3.2M2.8 7.4h6.4a3.6 3.6 0 110 7.2H7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="undo-label">Undo</span><kbd class="kbd-hint">Ctrl+Z</kbd></button>
+     </div>
+     <div id="hole-graphic"></div>
+     <details id="hole-numeric">
+      <summary>Exact hole settings</summary>
+      <p class="foot">Leave a field blank for automatic placement. Lock the Z height, tube number, or angle. With the height locked, the diameter is calculated for the target note unless you enter it manually. Hole numbers follow the opening order.</p>
+      <div id="hole-rows" class="hole-rows"></div>
+     </details>
+     <p id="hole-warning" class="fdm-warning" hidden></p>
+    </div>
+   </div>
+
+   <div class="panel sound-panel">
+    <div class="heading">
+     <h2>Acoustics</h2>
+     <div class="sound-mode-bar" role="group" aria-label="Sound simulation method">
+      <button id="audio-model-simple" type="button" aria-pressed="false" title="Fast modal synthesis from resonant frequencies">Simplified</button>
+      <button id="audio-model-physical" type="button" aria-pressed="true" title="One-dimensional transfer matrices based on the air-path geometry, with approximate film properties and breath pressure">Geometry-based</button>
+     </div>
+    </div>
+    <p id="pitch-forecast-warning">The prediction is approximate. Check the pitches after printing.</p>
+    <div class="sound-head">
+     <div class="sound-pitch">
+      <div class="big" id="pitch">—</div>
+      <p id="tuning">—</p>
+      <p id="sounding-pitch" hidden></p>
+     </div>
+     <div class="actions">
+      <button id="hold-note" type="button" aria-pressed="false" title="Hold the selected note while adjusting settings. Press again or use Esc to stop.">Hold</button>
+      <button class="primary" id="play" type="button">▶ All notes</button>
+      <button id="stop" type="button" hidden>■ Stop</button>
+      <button id="download-wav" type="button" title="Download the full set of notes as audio"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v7.5m0 0L5.2 7.2M8 10l2.8-2.8M3 12.5h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>WAV</button>
+     </div>
+    </div>
+    <p id="fdm-sound-warning" class="fdm-warning" hidden></p>
+    <div class="transport-meta">
+     <span id="playback-status" role="status">Select a note or play the full set</span>
+     <label for="tempo">
+      Tempo
+      <select id="tempo">
+       <option value="60">60 BPM</option>
+       <option value="90" selected>90 BPM</option>
+       <option value="120">120 BPM</option>
+       <option value="150">150 BPM</option>
+      </select>
+     </label>
+    </div>
+    <div id="fingerings" class="fingerings" hidden></div>
+    <div id="slider-position" class="fingerings" hidden></div>
+    <details id="print-check" class="print-check stage-accordion">
+     <summary>Print tuning log</summary>
+     <p class="foot">Select “Capture current prediction” before printing to save the predicted frequencies in the project or download them as JSON. After printing, add measurements here to see tuning errors in cents. You can also send the measured frequencies to the hole tuning tool.</p>
+     <label for="print-check-forecast-conditions">Print conditions for the new prediction <span class="foot">(optional)</span></label>
+     <input id="print-check-forecast-conditions" maxlength="500" placeholder="Body, scale, film">
+     <div class="print-check-actions">
+      <button id="print-check-freeze" type="button" disabled>Capture current prediction</button>
+      <button id="print-check-open" type="button">Open JSON</button>
+      <button id="print-check-save" type="button" disabled>Download JSON</button>
+      <input id="print-check-file" type="file" accept=".json,application/json" hidden aria-label="Print tuning check JSON file">
+     </div>
+     <p id="print-check-status" role="status" hidden></p>
+     <button id="print-check-undo" type="button" hidden>Undo the last change</button>
+     <div id="print-check-body" hidden>
+      <p id="print-check-source"></p>
+      <p id="print-check-match" class="foot"></p>
+      <div id="print-check-results"></div>
+      <div id="print-check-next" class="print-check-next" hidden>
+       <button id="print-check-to-tuning" type="button" class="btn-primary" aria-describedby="print-check-transfer-help" disabled>Send average measurements to hole tuning →</button>
+       <p id="print-check-transfer-help" class="foot"></p>
+      </div>
+      <details class="print-check-input">
+       <summary>Add measurement</summary>
+       <label for="print-check-hz">Frequencies, Hz</label>
+       <p id="print-check-order" class="foot"></p>
+       <textarea id="print-check-hz" rows="3" spellcheck="false" aria-describedby="print-check-order"></textarea>
+       <label for="print-check-conditions">Measurement conditions <span class="foot">(optional)</span></label>
+       <input id="print-check-conditions" maxlength="500" placeholder="Body, film, tension, breath">
+       <div class="print-check-actions">
+        <button id="print-check-add" type="button">Add scale</button>
+        <button id="print-check-copy" type="button" hidden>Use frequencies from tuning</button>
+       </div>
+       <p id="print-check-input-status" role="status" hidden></p>
+       <details class="print-check-recording">
+        <summary>Measure frequencies from a recording</summary>
+        <div id="print-check-recording"></div>
+       </details>
+      </details>
+      <details id="print-check-takes" hidden>
+       <summary>Saved measurements</summary>
+       <ol></ol>
+      </details>
+     </div>
+    </details>
+    <section class="spectrum-card" aria-label="Resonance and impedance plot">
+     <div class="spectrum-heading">
+      <span id="spectrum-title">Resonances of the selected note</span>
+      <span id="spectrum-unit">Hz</span>
+     </div>
+     <p class="foot spectrum-hint">The peaks show the tube's resonances for the selected note.</p>
+     <div class="spectrum" id="spectrum"></div>
+     <p class="foot" id="loss-info"></p>
+    </section>
+    <details id="radiators" class="radiators stage-accordion" open>
+     <summary>Sound source contributions</summary>
+     <p class="foot">Shows the sound level in dB from the film itself, the lower outlet, and the open tone holes. Select “Pin current setup” and change the settings or geometry to compare before and after.</p>
+     <div class="radiator-actions">
+      <button id="radiator-pin" type="button" disabled>Pin current setup</button>
+      <button id="radiator-unpin" type="button" hidden>Unpin setup</button>
+     </div>
+     <p id="radiator-status" class="foot" role="status"></p>
+     <div id="radiator-legend" hidden></div>
+     <div id="radiator-chart" role="group" aria-label="Sound source level comparison" hidden></div>
+    </details>
+    <details id="playback-settings" class="playback-settings stage-accordion">
+     <summary>Playback settings</summary>
+     <p class="foot">Adjust volume, brightness, duration, and playback. These settings leave the 3D model and STL unchanged. Select “Hold” above to keep listening while you adjust them.</p>
+     <div class="audio-controls" id="audio-controls"></div>
+     <button id="reset-audio" type="button">Reset sound</button>
+    </details>
+    <section id="physical-calibration" class="physical-calibration" aria-label="Membrane profile and timbre">
+     <h3>Membrane profile and timbre</h3>
+     <p class="foot">Changes the simulated sound and predicted frequencies. The geometry and hole positions stay the same. Choose a preset or saved profile, or adjust the film properties manually.</p>
+    </section>
+    <details id="physical-tuning" class="physical-tuning stage-accordion" open hidden>
+     <summary>Simulator calibration and hole tuning</summary>
+     <section id="profile-fit" class="tuning-section-card" aria-labelledby="profile-fit-title">
+      <div class="tuning-card-head">
+       <span class="step-pill">Steps 1–2</span>
+       <h3 id="profile-fit-title">Measure the tube and calibrate the simulator to your film</h3>
+      </div>
+      <p id="profile-fit-description" class="foot">Upload a recording of your printed tube or enter frequencies from a tuner. Select “Fit profile” to match the modeled film properties to your measurements. Select “Accept profile” to use the result in the simulator. You can save the profile under Sound and timbre.</p>
+      <div id="profile-fit-source" class="tuning-mode" role="group" aria-label="Measurement source">
+       <label><input id="profile-fit-recording" type="radio" name="profile-fit-source" checked> From a recording</label>
+       <label><input id="profile-fit-frequencies" type="radio" name="profile-fit-source"> Enter frequencies</label>
+      </div>
+      <div id="recording-import"></div>
+      <div id="profile-fit-manual" hidden>
+       <label class="tuning-measured-label" for="tuning-measured">Measured frequencies, Hz</label>
+       <p id="profile-fit-manual-help" class="foot">Enter one frequency per line. Start with all holes closed, then open them in order. Enter at least two measurements and use “—” for missing values.</p>
+       <textarea id="tuning-measured" rows="4" spellcheck="false" aria-describedby="profile-fit-manual-help"></textarea>
+       <button id="tuning-reference" type="button" hidden>Insert LöWa reference measurements · 100% · polyethylene (5 holes)</button>
+      </div>
+      <div id="profile-fit-actions"></div>
+     </section>
+     <section id="hole-tuning" class="tuning-section-card" aria-labelledby="hole-tuning-title">
+      <div class="tuning-card-head">
+       <span class="step-pill">Step 3</span>
+       <h3 id="hole-tuning-title" tabindex="-1">Retune holes for the next print</h3>
+      </div>
+      <p id="hole-tuning-description" class="foot">Use the measurements and film profile to calculate new hole positions (Z) and diameters (Ø). Select “Calculate proposal” to compare before and after. Select “Apply to holes” to update the 3D model.</p>
+      <div class="tuning-mode" role="group" aria-label="Tuning target">
+       <label><input id="tuning-relative" type="radio" name="tuning-mode" checked> Relative to the all-closed note</label>
+       <label><input id="tuning-absolute" type="radio" name="tuning-mode"> Absolute target frequencies</label>
+      </div>
+      <div class="tuning-bounds">
+       <label>Maximum Z shift (mm)<input id="tuning-move" type="number" min="0.01" step="any" placeholder="Unlimited"></label>
+       <label>Maximum diameter change (mm)<input id="tuning-resize" type="number" min="0.01" step="any" placeholder="Unlimited"></label>
+       <label>Diameter tolerance (± mm)<input id="tuning-tolerance" type="number" min="0" step="any" placeholder="Do not estimate"></label>
+      </div>
+      <label class="tuning-measured-label">Recording conditions for the report<input id="tuning-conditions" maxlength="500" placeholder="Film, tension, print, breath"></label>
+      <div class="tuning-actions"><button id="tuning-preview" type="button">Calculate proposal</button><button id="tuning-apply" type="button" disabled>Apply to holes</button></div>
+      <p id="tuning-status" role="status">Run the calculation for the current geometry and sound settings.</p>
+      <div id="tuning-results"></div>
+     </section>
+    </details>
+    <p class="foot" id="sound-model-note">Synthesis uses the air column's resonant modes with estimated viscothermal and radiation losses. It gives an approximate timbre and omits membrane self-excitation, leaks, and turbulence. Small speakers may make the lowest notes hard to hear.</p>
+   </div>
+  </section>
+
+  <aside class="panel report">
+   <div class="heading">
+    <h2>Design report</h2>
+    <small>03 / DATA</small>
+   </div>
+   <div id="report"></div>
+   <details open>
+    <summary>Physical model</summary>
+    <p>The membrane closes the inlet and the outlet is open. Resonances occur at the zeros of element D in the cylindrical transfer matrix. The transition uses 64 sections. Head, bend, and open-end corrections are set separately.</p>
+   </details>
+   <details>
+    <summary>Printing and limits</summary>
+    <p>The membrane tube has a one-piece body with optional tone holes and an independent drone. The STL is a hollow mesh with a base. FDM mode reshapes the bore roof in the bends and keeps the straight sections and sockets round. Check walls, overhangs, tolerances, and dimensions in your slicer. Print the membrane module separately.</p>
+    <p>The app supports extending ends and U-sliders, whistle heads, and a drone on a shared base. The preview highlights separate slider inserts in color. Section views only affect the preview. Sectioned bodies and STEP export are on the roadmap. Check the predicted tuning after printing.</p>
+   </details>
+   <details>
+    <summary>Original project</summary>
+    <p><a href="https://github.com/usuqmadiq/Bass_Tube_Generator" target="_blank" rel="noopener">Bass_Tube_Generator</a> (MIT). Runs without a CAD server or external services.</p>
+   </details>
+  </aside>
+ </main>
+
+ <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+ <footer>
+  <span>BASS TUBE STUDIO</span>
+  <span>Settings are stored locally · the app sends no project data to a server</span>
+ </footer>
+
+ <dialog id="adjust-dialog" aria-labelledby="adjust-title" aria-describedby="adjust-description">
+  <div class="heading">
+   <h2 id="adjust-title">Parameter adjustment</h2>
+   <button id="adjust-close" type="button">Close</button>
+  </div>
+  <p class="foot" id="adjust-description"></p>
+  <p id="adjust-status" role="status"></p>
+  <div id="adjust-results"></div>
+  <button id="adjust-apply" class="primary" type="button" disabled>Apply option</button>
+ </dialog>
+
+ <script type="module" src="./src/main.js"></script>
+</body>
+</html>

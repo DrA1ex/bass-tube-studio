@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+.npm/
+
+# Build artifacts
+dist/
+build/
+out/
+
+# Environment/Config
+.env
+.env.local
+.DS_Store
+.vscode/
+.idea/
+.claude/settings.local.json
+*.log

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "params": {
+    "note": "C1",
+    "count": 19,
+    "holeCount": 4,
+    "gap": -2,
+    "fdm": false,
+    "autoHoleDiameter": true,
+    "autoFitFolds": true,
+    "handSpan": 48,
+    "layout": "dense"
+  }
+}

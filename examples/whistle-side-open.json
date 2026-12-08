@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "params": {
+    "mode": "length",
+    "length": 1306,
+    "count": 7,
+    "layout": "dense",
+    "source": "whistle",
+    "whistleHead": "side",
+    "termination": "open",
+    "whistleFlue": 1,
+    "whistleWindow": 12
+  }
+}

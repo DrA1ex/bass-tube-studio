@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "params": {
+    "note": "A3",
+    "count": 3,
+    "wall": 0.8,
+    "layout": "dense",
+    "height": 250,
+    "headReserve": 35,
+    "holeCount": 4,
+    "autoFitFolds": true,
+    "autoHoleDiameter": true,
+    "placementResolved": true,
+    "resolvedCount": 3,
+    "foldOffsets": [-13.75],
+    "holeOverrides": [
+      {"column": 3, "z": 49.60585262047607, "angle": 30, "diameter": 8},
+      {"column": 3, "z": 87.22710776042175, "angle": 30, "diameter": 8},
+      {"column": 3, "z": 102.54580016318846, "angle": 30, "diameter": 8},
+      {"column": 2, "z": 104.63498155019938, "angle": 150, "diameter": 5}
+    ]
+  }
+}

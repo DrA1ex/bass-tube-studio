@@ -1,0 +1,68 @@
+// Focused browser check: node tests/tuning-browser.mjs
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {once} from 'node:events';
+import {readFile} from 'node:fs/promises';
+import {chromium} from 'playwright';
+
+const port = process.env.TEST_PORT || '5193';
+const server = spawn(process.execPath, ['scripts/serve.mjs', '.'], {env: {...process.env, PORT: port}, stdio: ['ignore', 'pipe', 'inherit']});
+let browser;
+try {
+ await Promise.race([once(server.stdout, 'data'), new Promise((_, reject) => setTimeout(() => reject(Error('Static server timeout')), 5000))]);
+ browser = await chromium.launch({args: ['--enable-unsafe-swiftshader']});
+ const page = await browser.newPage({locale: 'en-US'});
+ const errors = [];
+ page.on('pageerror', error => errors.push(error.message));
+ await page.goto(`http://127.0.0.1:${port}`);
+ await page.locator('#file').setInputFiles('examples/C1-19-4.json');
+ await page.waitForFunction(() => document.querySelector('#status').dataset.state === 'ready', null, {timeout: 90000});
+ await page.locator('.wizard-tab[data-stage="sound"]').click();
+ await page.locator('#sound-tab-postprint').click();
+ const panel = page.locator('#physical-tuning');
+ assert.equal(await panel.isVisible(), true);
+ assert.equal(await panel.evaluate(node => node.open), true);
+ assert.equal(await page.locator('#tuning-reference').isVisible(), false);
+ await panel.locator('#profile-fit-frequencies').check();
+ const measured = page.locator('#tuning-measured');
+ await measured.fill('60,932\n65,814\n71,687\n83,495\n90,468');
+ await page.locator('#tuning-preview').click();
+ await page.waitForFunction(() => document.querySelectorAll('#tuning-results tbody tr').length === 5 || document.querySelector('#tuning-status').dataset.error === 'true', null, {timeout: 120000});
+ assert.equal(await page.locator('#tuning-status').getAttribute('data-error'), 'false');
+ assert.equal(await page.locator('#tuning-results tbody tr').count(), 5);
+ assert.match(await page.locator('#tuning-results').innerText(), /closed/);
+ const apply = page.locator('#tuning-apply');
+ const before = await page.locator('#hole-rows').innerText();
+ assert.equal(await apply.isEnabled(), true);
+ await page.locator('#tuning-results tbody tr').first().getByRole('button', {name: 'Before', exact: true}).click();
+ await page.locator('#stop').click();
+ assert.equal(await page.locator('#hole-rows').innerText(), before, 'preview must not mutate holes');
+ await page.locator('#tuning-absolute').check();
+ assert.equal(await apply.isDisabled(), true, 'mode change invalidates proposal');
+ assert.equal(await page.locator('#tuning-results tbody tr').count(), 0);
+ await page.locator('#tuning-relative').check();
+ await measured.fill('60,932\n65,814\n71,687\n83,495\n90,468');
+ await page.locator('#tuning-preview').click();
+ await apply.waitFor({state: 'visible'});
+ await page.waitForFunction(() => !document.querySelector('#tuning-apply').disabled, null, {timeout: 120000});
+ await apply.click();
+ await page.waitForFunction(() => document.querySelector('#status').dataset.state === 'ready', null, {timeout: 90000});
+ assert.equal(await measured.inputValue(), '', 'applied measurements must not be reused');
+ const after = await page.locator('#hole-rows').innerText();
+ assert.notEqual(after, before, 'apply must update hole geometry');
+ const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#save-project').click()]);
+ const saved = await readFile(await download.path());
+ await page.locator('.wizard-tab[data-stage="holes"]').click();
+ await page.locator('#undo-placement').click();
+ await page.waitForFunction(() => document.querySelector('#status').dataset.state === 'ready', null, {timeout: 90000});
+ assert.equal(await page.locator('#hole-rows').innerText(), before, 'undo must restore original holes');
+ await page.locator('#file').setInputFiles({name: 'tuned.json', mimeType: 'application/json', buffer: saved});
+ await page.waitForFunction(expected => document.querySelector('#hole-rows').innerText === expected, after, {timeout: 90000});
+ await page.waitForFunction(() => document.querySelector('#status').dataset.state === 'ready', null, {timeout: 90000});
+ assert.equal(await page.locator('#hole-rows').innerText(), after, 'project roundtrip must preserve applied geometry');
+ assert.deepEqual(errors, []);
+ console.log('Tuning preview browser check passed');
+} finally {
+ await browser?.close();
+ server.kill();
+}

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "params": {
+    "note": "C2",
+    "droneNote": "G2",
+    "droneLayout": "interleaved",
+    "holeCount": 3,
+    "layout": "dense",
+    "autoFitFolds": false
+  }
+}

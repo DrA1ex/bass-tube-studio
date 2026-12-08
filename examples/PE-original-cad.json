@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "params": {
+    "mode": "length",
+    "note": "C2",
+    "length": 1165.64,
+    "outer": 20,
+    "wall": 1,
+    "extrusionWidth": 0.4,
+    "module": 20.13,
+    "seat": 20,
+    "seatLength": 9,
+    "transition": 0,
+    "radius": 0,
+    "gap": -1,
+    "layout": "dense",
+    "fillGaps": true,
+    "foldOffsets": [],
+    "autoFitFolds": false,
+    "symmetric": false,
+    "placementResolved": false,
+    "resolvedCount": 0,
+    "fingerClearance": 7,
+    "holeSide": -1,
+    "handSpan": 100,
+    "autoHoleDiameter": false,
+    "holeOverrides": [
+      {
+        "column": 6,
+        "z": 134.181764136355,
+        "diameter": 8.5
+      },
+      {
+        "column": 6,
+        "z": 84.18176413635501,
+        "diameter": 8.8
+      },
+      {
+        "column": 5,
+        "z": 52.81010565454196,
+        "diameter": 8.8
+      },
+      {
+        "column": 5,
+        "z": 102.81010565454196,
+        "diameter": 8.8
+      },
+      {
+        "column": 4,
+        "z": 141.37165848181303,
+        "diameter": 6.4
+      }
+    ],
+    "floor": 1,
+    "headReserve": 35,
+    "width": 150,
+    "depth": 150,
+    "height": 250,
+    "count": 7,
+    "headCorrection": 0,
+    "bendCorrection": 0,
+    "endCorrection": 0.6,
+    "speed": 343,
+    "a4": 440,
+    "holeCount": 5,
+    "holeDiameter": 8,
+    "scale": "custom",
+    "customSteps": [
+      2,
+      3,
+      5,
+      6,
+      7
+    ],
+    "droneNote": "",
+    "sliderSteps": 0,
+    "sliderClearance": 0.3,
+    "fdm": false,
+    "fdmAngle": 45,
+    "headChamberGap": 2.7,
+    "headChamberHeight": 14,
+    "headBlowLength": 24,
+    "headBlowAngle": 40,
+    "headSocketClearance": 0.15,
+    "headMembraneClearance": 0.45,
+    "headCapHeight": 11,
+    "acousticReturns": {
+      "boreD": 18,
+      "turnRadius": 9.5,
+      "wall": 1,
+      "layout": "dense",
+      "sections": [
+        {
+          "kind": "b1",
+          "nominalLength": 59.489,
+          "volumeLength": 59.43209077081891,
+          "massLength": 63.913529427922846
+        },
+        {
+          "kind": "b2",
+          "nominalLength": 39.826,
+          "volumeLength": 39.72205279913209,
+          "massLength": 35.853773409594865
+        },
+        {
+          "kind": "b1",
+          "nominalLength": 58.836,
+          "volumeLength": 58.86399604339367,
+          "massLength": 70.57523959867225
+        },
+        {
+          "kind": "b2",
+          "nominalLength": 39.826,
+          "volumeLength": 39.77479743497929,
+          "massLength": 35.72594224324125
+        },
+        {
+          "kind": "b1",
+          "nominalLength": 58.837,
+          "volumeLength": 58.87136432779607,
+          "massLength": 70.61433964880828
+        },
+        {
+          "kind": "b2",
+          "nominalLength": 39.826,
+          "volumeLength": 39.727272000583795,
+          "massLength": 35.835694780022905
+        }
+      ]
+    }
+  },
+  "audio": {
+    "duration": 1.6,
+    "bpm": 90,
+    "brightness": 0.55,
+    "breath": 0.12,
+    "volume": 0.25,
+    "droneLevel": 0.35,
+    "lossScale": 1,
+    "excitation": "sustain",
+    "model": "physical",
+    "calibration": {
+      "filmTension": 1,
+      "filmDamping": 2.2,
+      "emissionBalance": 0.55,
+      "pitchCents": 0,
+      "lossScale": 1,
+      "sealBias": 0.21,
+      "contactResponse": 2.5,
+      "modalRadiation": 1,
+      "complianceMl": 52.6,
+      "bend3d": 1
+    }
+  }
+}
