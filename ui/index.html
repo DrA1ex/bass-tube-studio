@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bass Tube Studio</title>
+<link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="workbench.css">
+</head>
+<body>
+<header id="header"></header>
+<main>
+ <aside id="side"></aside>
+ <section class="workspace">
+  <div id="view">
+   <div id="stage"><canvas id="model" aria-label="Interactive 3D instrument model" tabindex="0"></canvas></div>
+   <div id="simulation" hidden></div><div id="sketch" hidden></div><div id="viewTop"></div><div id="tools"></div><div id="options"></div>
+   <svg id="axes" width="82" height="82" viewBox="-41 -41 82 82" aria-hidden="true"></svg>
+   <div id="stats"></div><div id="error" role="alert"></div>
+  </div>
+  <div id="lab" hidden></div>
+  <div id="dock"></div>
+ </section>
+</main>
+<dialog id="modal"></dialog>
+<div id="toast" role="status"></div>
+<input type="file" id="file" hidden>
+<script type="module" src="app.js"></script>
+</body></html>

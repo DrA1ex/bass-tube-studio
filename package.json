@@ -1,0 +1,26 @@
+{
+  "name": "bass-tube-studio",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "node server.mjs",
+    "build": "node build.mjs",
+    "test": "node checks.mjs",
+    "test:browser": "node browser-checks.mjs && node browser-checks.mjs small && node browser-checks.mjs extended && node i18n-checks.mjs",
+    "test:live": "node live-checks.mjs && node jitter-checks.mjs",
+    "test:interaction": "node layout-checks.mjs && node interaction-checks.mjs && node interaction-checks.mjs pitch && node interaction-checks.mjs voices",
+    "start": "node standalone.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "lucide": "^0.468.0",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.56.1"
+  },
+  "license": "MIT"
+}

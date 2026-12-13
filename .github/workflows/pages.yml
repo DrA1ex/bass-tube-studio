@@ -1,0 +1,63 @@
+name: Deploy Bass Tube Studio
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the current editor
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check out the legacy editor
+        uses: actions/checkout@v7
+        with:
+          ref: legacy
+          path: legacy-source
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Test the current editor
+        run: npm test
+      - name: Build both versions
+        run: |
+          npm run build
+          npm --prefix legacy-source run build
+          mv legacy-source/dist dist/legacy
+          test -f dist/index.html
+          test -f dist/legacy/index.html
+      - name: Upload the combined site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy both editors to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

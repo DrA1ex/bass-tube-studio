@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "params": {
+    "mode": "note",
+    "note": "C2",
+    "layout": "dense",
+    "sliderKind": "uauto",
+    "sliderSteps": 6,
+    "sliderClearance": 0.3,
+    "height": 250,
+    "width": 150,
+    "depth": 150
+  }
+}
